@@ -19,6 +19,7 @@ import {
   shouldComplete,
   getMetaInfo,
 } from './utils'
+import { runCancelAllEffect } from './cancelUtils'
 
 function getIteratorMetaInfo(iterator, fn) {
   if (iterator.isSagaIterator) {
@@ -337,6 +338,7 @@ const effectRunnerMap = {
   [effectTypes.FORK]: runForkEffect,
   [effectTypes.JOIN]: runJoinEffect,
   [effectTypes.CANCEL]: runCancelEffect,
+  [effectTypes.CANCEL_ALL]: runCancelAllEffect,
   [effectTypes.SELECT]: runSelectEffect,
   [effectTypes.ACTION_CHANNEL]: runChannelEffect,
   [effectTypes.CANCELLED]: runCancelledEffect,

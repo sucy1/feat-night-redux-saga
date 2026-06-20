@@ -9,7 +9,9 @@ import {
   throttleHelper,
   retryHelper,
   debounceHelper,
+  cancelOnErrorHelper,
 } from './sagaHelpers'
+import { validateCancelOnErrorArgs } from './cancelUtils'
 
 const validateTakeEffect = (fn, patternOrChannel, worker) => {
   check(patternOrChannel, is.notUndef, `${fn.name} requires a pattern or channel`)
@@ -55,4 +57,12 @@ export function retry(maxTries, delayLength, worker, ...args) {
 
 export function debounce(delayLength, pattern, worker, ...args) {
   return fork(debounceHelper, delayLength, pattern, worker, ...args)
+}
+
+export function cancelOnError(saga, errorSelector, ...args) {
+  if (isDevelopment) {
+    validateCancelOnErrorArgs(saga, errorSelector)
+  }
+
+  return call(cancelOnErrorHelper, saga, errorSelector, ...args)
 }

@@ -231,6 +231,14 @@ export function cancel(taskOrTasks = SELF_CANCELLATION) {
   return makeEffect(effectTypes.CANCEL, taskOrTasks)
 }
 
+export function cancelAll(pattern) {
+  if (isDevelopment) {
+    check(pattern, is.pattern, 'cancelAll(pattern): argument pattern is not valid')
+  }
+
+  return makeEffect(effectTypes.CANCEL_ALL, pattern)
+}
+
 export function select(selector = identity, ...args) {
   if (isDevelopment && arguments.length) {
     check(arguments[0], is.notUndef, 'select(selector, [...]): argument selector is undefined')

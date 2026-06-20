@@ -27,6 +27,7 @@ export const effectTypes: {
   FORK: 'FORK'
   JOIN: 'JOIN'
   CANCEL: 'CANCEL'
+  CANCEL_ALL: 'CANCEL_ALL'
   SELECT: 'SELECT'
   ACTION_CHANNEL: 'ACTION_CHANNEL'
   CANCELLED: 'CANCELLED'
@@ -871,6 +872,72 @@ export type CancelEffect = SimpleEffect<'CANCEL', CancelEffectDescriptor>
 
 export type CancelEffectDescriptor = Task | Task[] | SELF_CANCELLATION
 type SELF_CANCELLATION = '@@redux-saga/SELF_CANCELLATION'
+
+/**
+ * Creates an Effect description that instructs the middleware to cancel all forked tasks
+ * whose saga names match the given pattern.
+ *
+ * #### Example
+ *
+ *    import { cancelAll } from 'redux-saga/effects'
+ *
+ *    function* rootSaga() {
+ *      yield takeEvery('FETCH_USERS', fetchUsers)
+ *      yield takeEvery('FETCH_POSTS', fetchPosts)
+ *
+ *      // later, cancel all running tasks that match pattern 'fetchUsers'
+ *      yield cancelAll('fetchUsers')
+ *
+ *      // or use a predicate function
+ *      yield cancelAll(name => name.startsWith('fetch'))
+ *
+ *      // or match multiple
+ *      yield cancelAll(['fetchUsers', 'fetchPosts'])
+ *    }
+ *
+ * @param pattern Pattern used to match saga names. Same format as `take(pattern)`.
+ *   Matches against the forked saga's function name via `task.meta.name`.
+ */
+export function cancelAll(pattern: ActionPattern): CancelAllEffect
+
+export type CancelAllEffect = SimpleEffect<'CANCEL_ALL', CancelAllEffectDescriptor>
+
+export type CancelAllEffectDescriptor = ActionPattern
+
+/**
+ * Wraps a saga with automatic cancellation on error. When the wrapped saga throws an error
+ * and `errorSelector(error)` returns true, the saga and all its attached forked
+ * tasks will be automatically cancelled. The error is then re-thrown.
+ *
+ * #### Example
+ *
+ *    import { cancelOnError } from 'redux-saga/effects'
+ *
+ *    function* fetchData() {
+ *      // ... fetch logic
+ *      if (someCondition) {
+ *        throw new NetworkError('network failure')
+ *      }
+ *    }
+ *
+ *    function* rootSaga() {
+ *      // Automatically cancel fetchData (and its children) when NetworkError occurs
+ *      yield cancelOnError(
+ *        fetchData,
+ *        (err) => err instanceof NetworkError
+ *      )
+ *    }
+ *
+ * @param saga A Generator function to wrap with auto-cancellation logic
+ * @param errorSelector A predicate function that receives the thrown error and
+ *   returns true if the saga should be cancelled
+ * @param args Arguments to pass to the saga
+ */
+export function cancelOnError<Fn extends (...args: any[]) => any>(
+  saga: Fn,
+  errorSelector: (error: any) => boolean,
+  ...args: Parameters<Fn>
+): CallEffect<SagaReturnType<Fn>>
 
 /**
  * Creates an effect that instructs the middleware to invoke the provided

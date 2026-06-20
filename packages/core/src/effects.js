@@ -12,6 +12,7 @@ export {
   spawn,
   join,
   cancel,
+  cancelAll,
   select,
   actionChannel,
   cancelled,
@@ -21,7 +22,7 @@ export {
   delay,
 } from './internal/io'
 
-export { debounce, retry, takeEvery, takeLatest, takeLeading, throttle } from './internal/io-helpers'
+export { debounce, retry, takeEvery, takeLatest, takeLeading, throttle, cancelOnError } from './internal/io-helpers'
 
 import * as effectTypes from './internal/effectTypes'
 

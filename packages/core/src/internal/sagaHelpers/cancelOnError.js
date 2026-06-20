@@ -1,19 +1,7 @@
 import { fork, join, cancel } from '../io'
-import { validateCancelOnErrorArgs } from '../cancelUtils'
 import { isDevelopment } from '#is-development'
 
 export default function cancelOnError(saga, errorSelector, ...args) {
-  validateCancelOnErrorArgs(saga, errorSelector)
-
-  function cancelAllSubTasks(task) {
-    const allTasks = task.queue.getTasks()
-    allTasks.forEach((t) => {
-      if (typeof t.isRunning === 'function' && t.isRunning()) {
-        t.cancel()
-      }
-    })
-  }
-
   function safeErrorSelector(err) {
     try {
       return !!errorSelector(err)
@@ -35,7 +23,6 @@ export default function cancelOnError(saga, errorSelector, ...args) {
       return yield join(task)
     } catch (err) {
       if (safeErrorSelector(err)) {
-        cancelAllSubTasks(task)
         yield cancel(task)
       }
       throw err

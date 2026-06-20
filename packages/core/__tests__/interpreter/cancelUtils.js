@@ -949,3 +949,113 @@ describe('cancelOnError', () => {
       })
   })
 })
+
+describe('cancelAll dev mode validation', () => {
+  test('cancelAll: should throw if pattern is undefined', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* saga() {
+      yield io.cancelAll(undefined)
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelAll(pattern): argument pattern is not valid')
+  })
+
+  test('cancelAll: should throw if pattern is not valid', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* saga() {
+      yield io.cancelAll({ invalid: true })
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelAll(pattern): argument pattern is not valid')
+  })
+
+  test('cancelAll: should throw if array contains invalid pattern', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* saga() {
+      yield io.cancelAll(['valid', { invalid: true }])
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelAll(pattern): argument pattern is not valid')
+  })
+})
+
+describe('cancelOnError dev mode validation', () => {
+  test('cancelOnError: should throw if saga is undefined', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* saga() {
+      yield io.cancelOnError(undefined, () => true)
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelOnError(saga, errorSelector): saga is undefined')
+  })
+
+  test('cancelOnError: should throw if saga is not a function', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* saga() {
+      yield io.cancelOnError('not a function', () => true)
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelOnError(saga, errorSelector): saga must be a function')
+  })
+
+  test('cancelOnError: should throw if errorSelector is undefined', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* innerSaga() {
+      return 1
+    }
+
+    function* saga() {
+      yield io.cancelOnError(innerSaga, undefined)
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelOnError(saga, errorSelector): errorSelector is undefined')
+  })
+
+  test('cancelOnError: should throw if errorSelector is not a function', () => {
+    const middleware = sagaMiddleware({
+      onError: () => {},
+    })
+    createStore(() => ({}), {}, applyMiddleware(middleware))
+
+    function* innerSaga() {
+      return 1
+    }
+
+    function* saga() {
+      yield io.cancelOnError(innerSaga, 'not a function')
+    }
+
+    const promise = middleware.run(saga).toPromise()
+    return expect(promise).rejects.toThrow('cancelOnError(saga, errorSelector): errorSelector must be a function')
+  })
+})
